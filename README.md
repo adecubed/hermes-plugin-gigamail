@@ -16,17 +16,15 @@ download, install or update the server automatically.
 - Python **3.10 or later**, available to Hermes as `python` on `PATH`.
 - GigaMail installed separately, with `gigamail-server` on that same `PATH`, or
   its executable path configured below. An existing GigaMail installation can
-  be reused if its server executable is accessible. To install the Python
-  build used for this plugin's validation yourself (Git is required):
+  be reused if its server executable is accessible. To install it from PyPI:
 
   ```bash
-  python -m pip install "gigamail[all] @ git+https://github.com/adecubed/gigamail.git@41919f206f587a30cf23b1549958ea9ab2bf4017"
+  python -m pip install "gigamail[all]"
   ```
 
-  This pins the source corrections in [GigaMail PR #14](https://github.com/adecubed/gigamail/pull/14).
-  They were still awaiting merge when this adapter was prepared. The adapter
-  does not apply those corrections to an older server already installed on
-  your computer; its approval and transport behavior belongs to that server.
+  The adapter does not update a server already installed on your computer;
+  its approval and transport behavior belongs to that server, so keep
+  GigaMail itself up to date.
 
 - A mailbox already connected in GigaMail. If this is a fresh installation,
   connect it yourself in your terminal; credentials should not pass through
@@ -44,7 +42,8 @@ lists and other reference material; see the
 
 ## Install in Hermes
 
-Install from the full repository path, then enable the plugin:
+GigaMail is listed in the Hermes community plugin catalog. Install it from the
+full repository path, then enable the plugin:
 
 ```bash
 hermes plugins install adecubed/hermes-plugin-gigamail --no-enable
@@ -55,8 +54,6 @@ Restart Hermes after enabling it so the MCP server and its tools are loaded.
 If a `gigamail` MCP server is already configured manually in Hermes, keep one
 registration: Hermes gives the manual configuration precedence over a plugin
 server with the same name.
-This repository is not yet listed in the Hermes plugin catalog; installation
-by the bare name `gigamail` is not documented as supported.
 
 Try a read-only request first:
 
@@ -131,6 +128,9 @@ stored payload, including the chosen account and recipients.
 
 Local approvals from the GigaMail CLI or console require an OS verifier:
 **Windows Hello** on Windows or **Touch ID / LocalAuthentication** on macOS.
+On Linux, where neither exists, a local PIN typed in an interactive terminal
+stands in (`gigamail approvals pin`); it is weaker, as declared in GigaMail's
+[SECURITY.md](https://github.com/adecubed/gigamail/blob/main/SECURITY.md).
 For a CLI approval, run this yourself:
 
 ```bash
@@ -141,10 +141,10 @@ Telegram is an optional approval channel after verified enrollment in
 GigaMail. It follows that channel's configured trust and PIN checks; it does
 **not** run Windows Hello or Touch ID for every Telegram approval.
 
-Headless Linux cannot provide a supported local OS verifier, so local
-approval fails closed. Opening the console does not bypass this requirement.
-Use a supported, already configured approval channel or leave the action
-pending. Hermes permissions and the plugin launcher do not grant GigaMail
+Without a supported local verifier (Hello, Touch ID or the Linux PIN in an
+interactive terminal), local approval fails closed. Opening the console does
+not bypass this requirement. Use a supported, already configured approval
+channel or leave the action pending. Hermes permissions and the plugin launcher do not grant GigaMail
 approval, and the agent must not approve its own requests.
 
 ## Troubleshooting
@@ -166,14 +166,14 @@ approval, and the agent must not approve its own requests.
 
 ## Validation
 
-The official Hermes portable-plugin admission validator and loader passed at
-Hermes commit `5307e93252ac655cd13fadbd561c0995142138c6`: security scan **safe**,
-one skill, one MCP server, and no warnings or diagnostics. Validation used a
-temporary Hermes home and did not install the plugin into a user profile.
+For plugin release 0.1.0, the official Hermes portable-plugin admission
+validator and loader passed at Hermes commit
+`5307e93252ac655cd13fadbd561c0995142138c6`: security scan **safe**, one skill,
+one MCP server, and no warnings or diagnostics. Validation used a temporary
+Hermes home and did not install the plugin into a user profile.
 
-Verified on Windows with Python 3.11 and GigaMail 0.3.4 from commit
-`41919f206f587a30cf23b1549958ea9ab2bf4017` (the corrections proposed in
-[GigaMail PR #14](https://github.com/adecubed/gigamail/pull/14)). The MCP smoke
+That release was verified on Windows with Python 3.11 and GigaMail 0.3.4
+(commit `41919f206f587a30cf23b1549958ea9ab2bf4017`). The MCP smoke
 test initialized the server, discovered 29 tools, read an empty account list,
 and verified shutdown on stdin EOF. It used a temporary data directory with
 consent denied and dry-run enabled; no real mailbox was accessed. The launcher
