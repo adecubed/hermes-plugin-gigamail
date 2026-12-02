@@ -5,6 +5,15 @@ Connect [Hermes](https://github.com/NousResearch/hermes-agent) to your existing
 mail, extract attachment text, prepare replies, check availability and request
 mail or calendar actions through GigaMail's MCP server.
 
+- **Mailboxes:** Microsoft 365 / Outlook through Microsoft Graph, and any
+  IMAP provider (Gmail, iCloud, Fastmail, Aruba, …). Several accounts at once.
+- **Calendar:** Microsoft Graph or Google Calendar, whichever you connected.
+- **Your data stays on your machine:** mail index, credentials and memory are
+  kept locally by GigaMail. Credentials are set up by you in a terminal and
+  never pass through Hermes.
+- **Nothing goes out without you:** sending, replying, deleting and calendar
+  writes return only a request id; a human approves outside the agent.
+
 Plugin version: **0.1.0**. This is an AgentPlugins v1 package with a root
 `plugin.json`, an `mcp.json` server definition and a Hermes skill. Its Python
 launcher starts an already installed `gigamail-server` over stdio. It does not
@@ -16,7 +25,10 @@ download, install or update the server automatically.
 - Python **3.10 or later**, available to Hermes as `python` on `PATH`.
 - GigaMail installed separately, with `gigamail-server` on that same `PATH`, or
   its executable path configured below. An existing GigaMail installation can
-  be reused if its server executable is accessible. To install it from PyPI:
+  be reused if its server executable is accessible. On a desktop you can
+  install the [GigaMail app](https://gigamail.ai) (Windows, macOS, Linux):
+  it includes the console and the server, and the plugin uses the same data
+  folder. Without a graphical app, install it from PyPI:
 
   ```bash
   python -m pip install "gigamail[all]"
@@ -59,10 +71,93 @@ Try a read-only request first:
 
 > List the accounts available through GigaMail.
 
+Then something real:
+
+> Reply to the last quote request using the price list.
+
+> What did Marco write to me this week? Summarize it.
+
+> Am I free Thursday afternoon? Propose two slots to the sender of the last mail.
+
+The agent reads, drafts and asks; anything that sends or changes mail waits
+for your approval.
+
 The plugin registers the MCP server as `gigamail`; its tools use names such as
 `mcp__gigamail__list_accounts`. The tools actually available depend on the
 installed GigaMail server version. This plugin does not connect a mailbox or
 send a message during installation.
+
+## Tools
+
+With GigaMail 0.6.x the server exposes 47 tools, in three classes. The
+list comes from GigaMail's generated
+[tool map](https://github.com/adecubed/gigamail/blob/main/MAPPA_MCP.md).
+
+**Read (23, free):** `list_accounts`, `get_identity`, `list_knowledge_files`,
+`read_knowledge_file`, `search_knowledge`, `list_messages`, `list_unread`,
+`read_message`, `read_attachment`, `list_folders`, `search_mail`,
+`sender_history`, `observer_context`, `memory_stats`, `list_events`,
+`find_free_slots`, `drive_list_files`, `drive_read_file`, `list_rules`,
+`rule_activity`, `automation_status`, `read_file`, `list_tasks`
+
+**Safe writes (6, logged):** `mark_read`, `create_folder`, `save_draft`,
+`pause_rule`, `add_task`, `update_task`
+
+**Need human approval (18, two phases):** `move_message`, `send_mail`,
+`reply_mail`, `delete_message`, `delete_folder`, `create_event`,
+`delete_event`, `create_zoom_meeting`, `drive_upload_file`,
+`drive_delete_file`, `create_rule`, `update_rule`, `resume_rule`,
+`renew_rule`, `delete_rule`, `update_identity`, `search_files`, `web_search`
+
+Some of these are approved only at the PC, never from Telegram: reply rules,
+identity changes, searching your folders and searching the internet.
+
+Never available to the agent (CLI only): login, adding or removing accounts,
+calendar setup, indexing, masking configuration and data deletion.
+
+## The GigaMail console
+
+The desktop app adds a console for the human, next to what Hermes does
+through MCP. Hermes does not need it, but you share the same accounts,
+approvals and data:
+
+- **Approvals:** see each request whole and approve it with Windows Hello,
+  Touch ID or the Linux PIN; desktop notifications and Telegram when you are
+  away.
+- **Accounts viewed together:** drag one account onto another to read both
+  mailboxes as one list; replies still leave from the right address.
+- **Agent bar:** runs Claude Code or Codex with GigaMail's tools only (no
+  shell, no web, none of your other connectors).
+- **Reply rules:** "mail from these senders gets a reply drafted from these
+  documents", in semi-auto (you approve each one) or auto (with expiry,
+  daily cap and per-sender cooldown).
+- **Identity and knowledge files:** who you are, your tone, and the price
+  lists or terms the agent should use to answer.
+- **Masking:** a switch per account that replaces IBANs, tax codes, phone
+  numbers, addresses and similar data with placeholders before the agent
+  reads the mail.
+- **Encrypted mail (OpenPGP, beta):** end to end between IMAP accounts,
+  compatible with Thunderbird and Delta Chat.
+- **Board of the day:** cards for what to do today, which the agent can add
+  and update.
+- **File and internet search on approval:** the agent asks, you see exactly
+  what it will search for and approve it with a click.
+
+## Hermes on a server
+
+Hermes often runs on a Linux server without a screen. There, the local
+verifier is the PIN typed in an interactive terminal (`gigamail approvals
+pin`), so the practical approval channel is Telegram:
+
+```bash
+gigamail telegram setup --approve
+```
+
+Telegram is weaker than Windows Hello or Touch ID: any device signed into
+your Telegram can approve. See GigaMail's
+[SECURITY.md](https://github.com/adecubed/gigamail/blob/main/SECURITY.md).
+To keep GigaMail on an always-on server and use it from another machine, see
+[REMOTE_SERVER.md](https://github.com/adecubed/gigamail/blob/main/REMOTE_SERVER.md).
 
 ## Reuse your existing GigaMail data
 

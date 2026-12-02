@@ -51,15 +51,18 @@ replace this gate. There is no MCP tool that grants approval.
 
 The human can run `gigamail approvals approve <request_id>` in their own
 terminal. Local CLI and console approvals require **Windows Hello** or
-**Touch ID / LocalAuthentication**. Do not run that command on the user's
+**Touch ID / LocalAuthentication**; on Linux, a PIN the human types in an
+interactive terminal (`gigamail approvals pin`). Do not run that command on the user's
 behalf, call private HTTP endpoints, edit approval records, or use shell
 access to bypass the gate.
 
 Telegram approval is optional and requires verified enrollment by the
 human. Its configured trust and PIN checks apply; do not describe each
-Telegram approval as a Windows Hello or Touch ID verification. Headless
-Linux has no supported local OS verifier and refuses local approval.
-Opening the console does not solve that limitation. If no supported
+Telegram approval as a Windows Hello or Touch ID verification. On a Linux
+server without a screen, the local verifier is that terminal PIN, typed by
+the human; never type or relay it yourself. Opening the console does not
+bypass verification. Reply rules, identity changes, file searches and
+internet searches are approved only at the PC, never from Telegram. If no supported
 approval channel is already configured, explain the requirement and leave
 the requested action unexecuted.
 
